@@ -3,51 +3,159 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Lannol — AI temen tongkrongan</title>
+  <title>Lannol — Monochrome Glass</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0A0A0A;
-      --surface: #141414;
-      --surface-2: #1C1C1C;
-      --border: #262626;
+      --bg: #070707;
+      --mesh-1: rgba(255, 255, 255, 0.12);
+      --mesh-2: rgba(163, 163, 163, 0.08);
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-bg-strong: rgba(20, 20, 20, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-hover: rgba(255, 255, 255, 0.28);
       --text: #FAFAFA;
       --muted: #A3A3A3;
       --accent-bg: #FAFAFA;
       --accent-text: #0A0A0A;
     }
     html.light-mono {
-      --bg: #FAFAFA;
-      --surface: #F2F2F2;
-      --surface-2: #E5E5E5;
-      --border: #D4D4D4;
+      --bg: #EBEBEB;
+      --mesh-1: rgba(0, 0, 0, 0.07);
+      --mesh-2: rgba(115, 115, 115, 0.1);
+      --glass-bg: rgba(255, 255, 255, 0.58);
+      --glass-bg-strong: rgba(250, 250, 250, 0.82);
+      --glass-border: rgba(0, 0, 0, 0.11);
+      --glass-border-hover: rgba(0, 0, 0, 0.24);
       --text: #0A0A0A;
       --muted: #525252;
       --accent-bg: #0A0A0A;
       --accent-text: #FAFAFA;
     }
+
     html, body {
       height: 100%;
       background-color: var(--bg);
       color: var(--text);
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
+      overflow: hidden;
     }
-    .mono-bg { background-color: var(--bg); }
-    .mono-surface { background-color: var(--surface); }
-    .mono-surface-2 { background-color: var(--surface-2); }
-    .mono-border { border-color: var(--border); }
+
+    .ambient-mesh {
+      background:
+        radial-gradient(circle at 18% 15%, var(--mesh-1) 0%, transparent 45%),
+        radial-gradient(circle at 82% 82%, var(--mesh-2) 0%, transparent 48%),
+        var(--bg);
+    }
+
+    .mono-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mono-glass:hover { border-color: var(--glass-border-hover); }
+    .mono-glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(28px) saturate(150%);
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+      border: 1px solid var(--glass-border);
+    }
+
     .mono-text { color: var(--text); }
     .mono-muted { color: var(--muted); }
+    .mono-border { border-color: var(--glass-border); }
     .mono-accent { background-color: var(--accent-bg); color: var(--accent-text); }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      width: 218px;
+      border-radius: 9999px;
+      padding: 8px 14px;
+      background: rgba(8, 8, 8, 0.92);
+      color: #FAFAFA;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.65);
+      transition:
+        width 0.52s cubic-bezier(0.32, 1.28, 0.56, 1),
+        border-radius 0.52s cubic-bezier(0.32, 1.28, 0.56, 1),
+        padding 0.45s cubic-bezier(0.32, 1.28, 0.56, 1),
+        box-shadow 0.45s ease,
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dynamic-island:active { transform: scale(0.97); }
+    .dynamic-island.is-streaming { width: 248px; }
+    .dynamic-island.is-open {
+      width: min(370px, 92vw);
+      border-radius: 26px;
+      padding: 12px 16px 14px;
+      box-shadow: 0 22px 54px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+    .island-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: scale(0.95);
+      transform-origin: top center;
+      transition:
+        grid-template-rows 0.46s cubic-bezier(0.32, 1.22, 0.56, 1),
+        opacity 0.32s ease,
+        transform 0.42s cubic-bezier(0.32, 1.22, 0.56, 1),
+        margin-top 0.42s ease;
+      margin-top: 0;
+    }
+    .dynamic-island.is-open .island-body {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: scale(1);
+      margin-top: 10px;
+    }
+    .island-body-inner { overflow: hidden; }
+
+    /* History drawer */
+    .history-drawer { transform: translateX(-105%); transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    .history-drawer.is-open { transform: translateX(0); }
+    .history-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+    .history-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+    /* Message entrance */
+    @keyframes msgSpringIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-enter { animation: msgSpringIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Structured reply blocks */
+    .reply-line {
+      padding: 2px 0;
+      line-height: 1.6;
+      animation: lineFadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    @keyframes lineFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast */
+    .toast-pill {
+      opacity: 0;
+      transform: translate(-50%, 14px) scale(0.94);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.32, 1.28, 0.56, 1);
+    }
+    .toast-pill.is-visible { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 9999px; }
 
     @keyframes pulseDot {
       0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
@@ -56,111 +164,133 @@
     .typing-dot:nth-child(1) { animation: pulseDot 1.2s infinite 0s; }
     .typing-dot:nth-child(2) { animation: pulseDot 1.2s infinite 0.2s; }
     .typing-dot:nth-child(3) { animation: pulseDot 1.2s infinite 0.4s; }
+
+    @keyframes waveBar {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+    .wave-bar { animation: waveBar 0.75s ease-in-out infinite; }
   </style>
 </head>
-<body class="h-dvh flex flex-col overflow-hidden">
+<body class="h-dvh w-full ambient-mesh flex flex-col overflow-hidden">
 
-  <!-- Header -->
-  <header class="shrink-0 h-14 px-3 sm:px-5 border-b mono-border mono-bg flex items-center justify-between gap-2 z-30" style="padding-top:env(safe-area-inset-top)">
-    <div class="flex items-center gap-2">
-      <button
-        id="historyBtn"
-        type="button"
-        aria-label="Toggle chat history"
-        class="p-2 rounded-xl border mono-border mono-surface hover:opacity-80 transition-opacity"
-      >
-        <i data-lucide="panel-left" class="w-4 h-4"></i>
-      </button>
-      <span class="font-semibold text-sm tracking-tight">Lannol</span>
-      <span class="px-2 py-0.5 rounded-lg border mono-border mono-surface text-[10px] font-mono mono-muted">v1 · 7.9M</span>
-    </div>
-
-    <div class="flex items-center gap-1.5">
-      <button
-        id="themeToggleBtn"
-        type="button"
-        title="Invert monochrome theme"
-        class="p-2 rounded-xl border mono-border mono-surface hover:opacity-80 transition-opacity"
-      >
-        <i data-lucide="contrast" class="w-4 h-4"></i>
-      </button>
-      <button
-        id="newChatBtn"
-        type="button"
-        title="New chat"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl mono-accent text-xs font-medium hover:opacity-90 transition-opacity"
-      >
-        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-        <span class="hidden sm:inline">New</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <div class="flex-1 flex min-h-0 relative overflow-hidden">
-
-    <!-- Slide-Over History Sidebar -->
-    <aside
-      id="historySidebar"
-      class="hidden fixed lg:static inset-y-0 left-0 w-64 shrink-0 border-r mono-border mono-surface z-40 flex flex-col pt-14 lg:pt-0"
+  <!-- Dynamic Island Header -->
+  <header class="shrink-0 pt-3.5 pb-2 px-4 flex justify-center z-40 relative" style="padding-top:calc(0.875rem + env(safe-area-inset-top))">
+    <div
+      id="dynamicIsland"
+      class="dynamic-island cursor-pointer select-none"
+      role="region"
+      aria-label="Kontrol Lannol"
     >
-      <div class="px-4 py-3 border-b mono-border flex items-center justify-between">
-        <span class="text-xs font-mono uppercase tracking-wider mono-muted">Riwayat</span>
-        <button id="closeHistoryBtn" type="button" class="lg:hidden p-1 rounded-lg mono-muted hover:opacity-80">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="historyList" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
-      <div class="p-3 border-t mono-border">
-        <button
-          id="clearHistoryBtn"
-          type="button"
-          class="w-full py-2 rounded-xl border mono-border text-xs font-mono mono-muted hover:opacity-80 transition-opacity"
-        >
-          Hapus Semua Chat
-        </button>
-      </div>
-    </aside>
-
-    <!-- Backdrop for mobile drawer -->
-    <div id="historyBackdrop" class="hidden lg:hidden fixed inset-0 bg-black/50 z-30"></div>
-
-    <!-- Chat Area -->
-    <main class="flex-1 flex flex-col min-w-0 min-h-0">
-      <div id="chatMessages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
-        <div id="chatInner" class="max-w-2xl mx-auto space-y-6">
-          <!-- Populated dynamically -->
+      <div class="flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="islandDot" class="w-2 h-2 rounded-full bg-white/90 shrink-0"></span>
+          <span id="islandLabel" class="text-xs font-medium tracking-tight truncate">Lannol</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="islandWave" class="hidden items-center gap-0.5 h-3.5">
+            <span class="w-0.5 bg-white rounded-full wave-bar" style="animation-delay: 0s;"></span>
+            <span class="w-0.5 bg-white rounded-full wave-bar" style="animation-delay: 0.15s;"></span>
+            <span class="w-0.5 bg-white rounded-full wave-bar" style="animation-delay: 0.3s;"></span>
+          </div>
+          <span id="islandModeTag" class="text-[10px] font-mono text-white/60">v1</span>
+          <i id="islandChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/65 transition-transform duration-300"></i>
         </div>
       </div>
 
-      <!-- Sticky Bottom Composer -->
-      <div class="shrink-0 px-3 sm:px-6 pb-4 pt-2 border-t mono-border mono-bg" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom))">
-        <form id="chatForm" class="max-w-2xl mx-auto flex items-end gap-2 p-2 rounded-2xl border mono-border mono-surface">
-          <textarea
-            id="promptInput"
-            rows="1"
-            placeholder="Ngobrol sama Lannol..."
-            aria-label="Message input"
-            class="flex-1 bg-transparent px-2.5 py-2 text-sm mono-text placeholder:opacity-45 focus:outline-none resize-none max-h-36 leading-relaxed"
-          ></textarea>
-          <button
-            id="sendBtn"
-            type="submit"
-            aria-label="Send message"
-            class="shrink-0 w-9 h-9 rounded-xl mono-accent flex items-center justify-center hover:opacity-85 transition-opacity disabled:opacity-40"
-          >
-            <i data-lucide="arrow-up" class="w-4 h-4"></i>
-          </button>
-        </form>
-        <p class="max-w-2xl mx-auto mt-2 text-center text-[11px] font-mono mono-muted">
-          Lannol v1 · dilatih dari nol · 920 dialog tongkrongan
-        </p>
+      <div class="island-body" onclick="event.stopPropagation()">
+        <div class="island-body-inner pt-2.5 border-t border-white/15 space-y-2.5">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button
+              id="historyBtn"
+              type="button"
+              class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-all"
+            >
+              <i data-lucide="history" class="w-3.5 h-3.5"></i>
+              <span>Chats</span>
+            </button>
+            <button
+              id="themeToggleBtn"
+              type="button"
+              class="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-[11px] font-medium flex items-center justify-center gap-1.5 transition-all"
+            >
+              <i data-lucide="contrast" class="w-3.5 h-3.5"></i>
+              <span>Glass</span>
+            </button>
+            <button
+              id="newChatBtn"
+              type="button"
+              class="py-2 px-2 rounded-xl bg-white text-black hover:bg-white/90 active:scale-95 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>New</span>
+            </button>
+          </div>
+        </div>
       </div>
-    </main>
-  </div>
+    </div>
+  </header>
+
+  <!-- History Drawer -->
+  <aside
+    id="historySidebar"
+    class="history-drawer fixed inset-y-0 left-0 w-72 mono-glass-strong z-50 flex flex-col pt-4 shadow-2xl"
+  >
+    <div class="px-4 py-3 border-b mono-border flex items-center justify-between">
+      <span class="text-xs font-mono uppercase tracking-wider mono-muted">Riwayat Chat</span>
+      <button id="closeHistoryBtn" type="button" aria-label="Tutup riwayat" class="p-1.5 rounded-full mono-glass mono-muted hover:opacity-80 active:scale-90 transition-all">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="historyList" class="flex-1 overflow-y-auto p-3 space-y-1.5"></div>
+    <div class="p-3 border-t mono-border">
+      <button
+        id="clearHistoryBtn"
+        type="button"
+        class="w-full py-2.5 rounded-xl mono-glass text-xs font-mono mono-muted hover:opacity-80 active:scale-95 transition-all"
+      >
+        Hapus Semua Chat
+      </button>
+    </div>
+  </aside>
+
+  <!-- Backdrop -->
+  <div id="historyBackdrop" class="history-backdrop fixed inset-0 bg-black/50 backdrop-blur-xs z-40"></div>
+
+  <!-- Chat Stream -->
+  <main class="flex-1 flex flex-col min-w-0 min-h-0 relative z-10">
+    <div id="chatMessages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
+      <div id="chatInner" class="max-w-2xl mx-auto space-y-4"></div>
+    </div>
+
+    <!-- Composer -->
+    <div class="shrink-0 px-3 sm:px-6 pb-4 pt-2" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom))">
+      <form id="chatForm" class="max-w-2xl mx-auto mono-glass-strong rounded-[26px] p-1.5 pl-4 flex items-end gap-2 shadow-xl">
+        <textarea
+          id="promptInput"
+          rows="1"
+          maxlength="500"
+          placeholder="Ngobrol sama Lannol..."
+          aria-label="Message input"
+          class="flex-1 bg-transparent py-2 text-sm mono-text placeholder:opacity-50 focus:outline-none resize-none max-h-32 leading-relaxed"
+        ></textarea>
+        <button
+          id="sendBtn"
+          type="submit"
+          aria-label="Kirim"
+          class="shrink-0 w-9 h-9 rounded-full mono-accent flex items-center justify-center hover:scale-105 active:scale-90 transition-transform disabled:opacity-40"
+        >
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        </button>
+      </form>
+      <p class="max-w-2xl mx-auto mt-2 text-center text-[11px] font-mono mono-muted">
+        Lannol v1 · dilatih dari nol · 920 dialog tongkrongan · <span id="serverDot" class="inline-block w-1.5 h-1.5 rounded-full align-middle" style="background:#eab308"></span> <span id="serverState">cek server...</span>
+      </p>
+    </div>
+  </main>
 
   <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full mono-accent text-xs font-mono shadow-lg"></div>
+  <div id="toast" class="toast-pill fixed bottom-24 left-1/2 z-50 px-4 py-2 rounded-full mono-accent text-xs font-mono shadow-xl"></div>
 
   <script>
     const API_URL = "https://drain-proper-memphis-latter.trycloudflare.com/chat";
@@ -172,10 +302,12 @@
       'gua lagi curhat bre, boleh?'
     ];
 
-    const STORAGE_KEY = 'lannol_threads_v1';
+    const STORAGE_KEY = 'lannol_glass_v1';
     let threads = [];
     let activeThreadId = null;
     let isStreaming = false;
+    let islandOpen = false;
+    let abortCtrl = null;
 
     const chatMessages = document.getElementById('chatMessages');
     const chatInner = document.getElementById('chatInner');
@@ -184,6 +316,51 @@
     const historySidebar = document.getElementById('historySidebar');
     const historyBackdrop = document.getElementById('historyBackdrop');
     const historyList = document.getElementById('historyList');
+
+    // Dynamic Island
+    const dynamicIsland = document.getElementById('dynamicIsland');
+    const islandChevron = document.getElementById('islandChevron');
+    const islandLabel = document.getElementById('islandLabel');
+    const islandWave = document.getElementById('islandWave');
+    const islandDot = document.getElementById('islandDot');
+
+    function setIslandOpen(open) {
+      islandOpen = open;
+      dynamicIsland.classList.toggle('is-open', open);
+      islandChevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+    dynamicIsland.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setIslandOpen(!islandOpen);
+    });
+    document.addEventListener('click', (e) => {
+      if (islandOpen && !dynamicIsland.contains(e.target)) setIslandOpen(false);
+    });
+
+    function setIslandActivity(active, text) {
+      dynamicIsland.classList.toggle('is-streaming', active);
+      if (active) {
+        islandWave.classList.remove('hidden');
+        islandWave.classList.add('flex');
+        islandLabel.textContent = text || 'Lagi mikir...';
+      } else {
+        islandWave.classList.add('hidden');
+        islandWave.classList.remove('flex');
+        islandLabel.textContent = 'Lannol';
+      }
+    }
+
+    function setServerState(ok) {
+      const dot = document.getElementById('serverDot');
+      document.getElementById('serverState').textContent = ok ? 'online' : 'offline';
+      dot.style.background = ok ? '#22c55e' : '#ef4444';
+      if (ok) islandDot.style.background = '#22c55e';
+    }
+
+    // Health check
+    fetch(API_URL.replace('/chat', '/health'))
+      .then(r => r.ok ? setServerState(true) : setServerState(false))
+      .catch(() => setServerState(false));
 
     function loadThreads() {
       try {
@@ -201,9 +378,7 @@
     }
 
     function saveThreads() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
-      } catch (_) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(threads)); } catch (_) {}
     }
 
     function createThread(render = true) {
@@ -211,10 +386,7 @@
       threads.unshift({ id, title: 'Chat Baru', messages: [] });
       activeThreadId = id;
       saveThreads();
-      if (render) {
-        renderHistory();
-        renderChat();
-      }
+      if (render) { renderHistory(); renderChat(true); }
     }
 
     function getActiveThread() {
@@ -232,8 +404,8 @@
           <button
             type="button"
             data-thread-id="${t.id}"
-            class="w-full text-left px-3 py-2 rounded-xl text-xs truncate transition-colors ${
-              active ? 'mono-accent font-medium' : 'mono-muted hover:opacity-80'
+            class="w-full text-left px-3 py-2.5 rounded-xl text-xs truncate transition-all active:scale-95 ${
+              active ? 'mono-accent font-medium' : 'mono-glass mono-muted hover:opacity-85'
             }"
           >
             ${escapeHtml(t.title)}
@@ -242,24 +414,22 @@
       }).join('');
     }
 
-    function renderChat() {
+    function renderChat(animateLatest = false) {
       const thread = getActiveThread();
       if (!thread || thread.messages.length === 0) {
         chatInner.innerHTML = `
-          <div class="py-12 sm:py-20 text-center space-y-6">
-            <div class="w-10 h-10 mx-auto rounded-2xl mono-accent flex items-center justify-center font-mono font-bold text-sm">
-              L
-            </div>
+          <div class="py-14 sm:py-20 text-center space-y-5 msg-enter">
+            <div class="w-12 h-12 mx-auto rounded-2xl mono-glass-strong flex items-center justify-center font-mono font-semibold text-base shadow-lg">L</div>
             <div class="space-y-1.5">
               <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">Mau ngobrol apa bre?</h1>
-              <p class="text-xs sm:text-sm mono-muted">AI temen tongkrongan · dilatih dari nol, gak pakai model jadi</p>
+              <p class="text-xs sm:text-sm mono-muted">AI temen tongkrongan · dilatih dari nol, tanpa model jadi</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-lg mx-auto text-left pt-2">
               ${STARTER_PROMPTS.map((p) => `
                 <button
                   type="button"
                   data-starter="${escapeHtml(p)}"
-                  class="starter-chip p-3 rounded-xl border mono-border mono-surface text-xs leading-relaxed hover:opacity-80 transition-opacity"
+                  class="starter-chip p-3.5 rounded-2xl mono-glass text-xs leading-snug hover:scale-[1.02] active:scale-[0.98]"
                 >
                   ${escapeHtml(p)}
                 </button>
@@ -271,33 +441,35 @@
       }
 
       chatInner.innerHTML = thread.messages.map((m, idx) => {
+        const isLast = idx === thread.messages.length - 1;
+        const animClass = animateLatest && isLast ? 'msg-enter' : '';
         if (m.role === 'user') {
           return `
-            <div class="flex justify-end">
-              <div class="max-w-[85%] sm:max-w-[78%] px-4 py-2.5 rounded-2xl mono-accent text-sm leading-relaxed">
+            <div class="flex justify-end ${animClass}">
+              <div class="max-w-[82%] sm:max-w-[74%] px-4 py-2.5 rounded-[22px] rounded-br-md mono-accent text-sm leading-relaxed shadow-md">
                 ${escapeHtml(m.content)}
               </div>
             </div>
           `;
         }
+        const body = m.loading
+          ? `<div class="flex items-center gap-1.5 py-1.5">
+               <span class="w-1.5 h-1.5 rounded-full bg-current typing-dot"></span>
+               <span class="w-1.5 h-1.5 rounded-full bg-current typing-dot"></span>
+               <span class="w-1.5 h-1.5 rounded-full bg-current typing-dot"></span>
+             </div>`
+          : m.content.split('\n').map((line, i) =>
+              `<p class="reply-line" style="animation-delay:${i * 90}ms">${escapeHtml(line)}</p>`
+            ).join('');
         return `
-          <div class="flex items-start gap-3">
-            <span class="shrink-0 w-7 h-7 rounded-lg border mono-border mono-surface flex items-center justify-center font-mono text-[11px] font-semibold mt-0.5">
-              L
-            </span>
-            <div class="flex-1 min-w-0 space-y-2 text-sm">
-              ${m.loading ? `
-                <div class="flex items-center gap-1.5 py-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-current typing-dot"></span>
-                  <span class="w-1.5 h-1.5 rounded-full bg-current typing-dot"></span>
-                  <span class="w-1.5 h-1.5 rounded-full bg-current typing-dot"></span>
-                </div>
-              ` : `<p class="whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</p>`}
+          <div class="flex items-start gap-3 ${animClass}">
+            <span class="shrink-0 w-7 h-7 rounded-full mono-glass flex items-center justify-center font-mono text-[10px] font-semibold mt-0.5">L</span>
+            <div class="flex-1 min-w-0 mono-glass rounded-[22px] rounded-tl-md px-4 py-3 text-sm">
+              ${body}
               ${!m.loading ? `
-                <div class="flex items-center gap-3 pt-1">
+                <div class="flex justify-end pt-1">
                   <button type="button" class="copy-msg-btn text-[11px] font-mono mono-muted hover:opacity-80" data-msg-index="${idx}">Copy</button>
-                </div>
-              ` : ''}
+                </div>` : ''}
             </div>
           </div>
         `;
@@ -307,14 +479,17 @@
     }
 
     async function askBackend(history) {
+      abortCtrl = new AbortController();
       const r = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: history.slice(-12).map(m => ({ role: m.role, content: m.content })) }),
+        signal: abortCtrl.signal,
       });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const data = await r.json();
-      return data.reply || '...';
+      if (!data.reply) throw new Error('respon kosong');
+      return data.reply;
     }
 
     async function sendMessage(text) {
@@ -323,36 +498,41 @@
 
       const thread = getActiveThread();
       if (thread.messages.length === 0) {
-        thread.title = trimmed.slice(0, 32) + (trimmed.length > 32 ? '...' : '');
+        thread.title = trimmed.slice(0, 28) + (trimmed.length > 28 ? '...' : '');
       }
       thread.messages.push({ role: 'user', content: trimmed });
       thread.messages.push({ role: 'assistant', content: '', loading: true });
       saveThreads();
       renderHistory();
-      renderChat();
+      renderChat(true);
 
       promptInput.value = '';
       promptInput.style.height = 'auto';
       isStreaming = true;
       sendBtn.disabled = true;
+      setIslandActivity(true, 'Lagi mikir...');
 
       try {
         const history = thread.messages.slice(0, -1).map(m => ({ role: m.role, content: m.content }));
         const reply = await askBackend(history);
         thread.messages[thread.messages.length - 1] = { role: 'assistant', content: reply };
       } catch (err) {
-        thread.messages[thread.messages.length - 1] = {
-          role: 'assistant',
-          content: 'duh, koneksi ke otak gua putus bre (' + err.message + '). Server-nya mungkin lagi mati.',
-        };
+        if (err.name === 'AbortError') {
+          thread.messages[thread.messages.length - 1] = { role: 'assistant', content: '(dibatalkan)' };
+        } else {
+          thread.messages[thread.messages.length - 1] = {
+            role: 'assistant',
+            content: 'Duh, koneksi ke otak gua putus bre (' + err.message + '). Server-nya mungkin lagi mati.',
+          };
+        }
       }
       isStreaming = false;
       sendBtn.disabled = false;
+      setIslandActivity(false);
       saveThreads();
-      renderChat();
+      renderChat(true);
     }
 
-    // Events
     document.getElementById('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
       sendMessage(promptInput.value);
@@ -360,7 +540,7 @@
 
     promptInput.addEventListener('input', () => {
       promptInput.style.height = 'auto';
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 144) + 'px';
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 128) + 'px';
     });
 
     promptInput.addEventListener('keydown', (e) => {
@@ -372,10 +552,7 @@
 
     chatInner.addEventListener('click', async (e) => {
       const starter = e.target.closest('.starter-chip');
-      if (starter) {
-        sendMessage(starter.dataset.starter);
-        return;
-      }
+      if (starter) { sendMessage(starter.dataset.starter); return; }
       const copyMsgBtn = e.target.closest('.copy-msg-btn');
       if (copyMsgBtn) {
         const thread = getActiveThread();
@@ -402,24 +579,17 @@
       }
     }
 
-    // History Drawer
     function openHistory() {
-      historySidebar.classList.remove('hidden');
-      historyBackdrop.classList.remove('hidden');
+      historySidebar.classList.add('is-open');
+      historyBackdrop.classList.add('is-open');
+      setIslandOpen(false);
     }
     function closeHistory() {
-      if (window.innerWidth < 1024) {
-        historySidebar.classList.add('hidden');
-        historyBackdrop.classList.add('hidden');
-      }
+      historySidebar.classList.remove('is-open');
+      historyBackdrop.classList.remove('is-open');
     }
-    document.getElementById('historyBtn').addEventListener('click', () => {
-      if (window.innerWidth >= 1024) {
-        historySidebar.classList.toggle('hidden');
-      } else {
-        openHistory();
-      }
-    });
+
+    document.getElementById('historyBtn').addEventListener('click', openHistory);
     document.getElementById('closeHistoryBtn').addEventListener('click', closeHistory);
     historyBackdrop.addEventListener('click', closeHistory);
 
@@ -428,13 +598,17 @@
       if (!btn) return;
       activeThreadId = btn.dataset.threadId;
       renderHistory();
-      renderChat();
+      renderChat(true);
       closeHistory();
     });
 
     document.getElementById('newChatBtn').addEventListener('click', () => {
+      if (isStreaming && abortCtrl) abortCtrl.abort();
+      isStreaming = false;
+      sendBtn.disabled = false;
+      setIslandActivity(false);
       createThread(true);
-      closeHistory();
+      setIslandOpen(false);
     });
 
     document.getElementById('clearHistoryBtn').addEventListener('click', () => {
@@ -446,21 +620,22 @@
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
       document.documentElement.classList.toggle('light-mono');
+      showToast('Tema glass di-invert');
     });
 
     let toastTimer = null;
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
-      toast.classList.remove('hidden');
+      toast.classList.add('is-visible');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2000);
+      toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 1800);
     }
 
     // Init
     loadThreads();
     renderHistory();
-    renderChat();
+    renderChat(false);
     if (window.lucide) window.lucide.createIcons();
   </script>
 </body>
