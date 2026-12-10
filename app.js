@@ -1,5 +1,5 @@
-// Lannol chat front-end. Point API_URL at the inference server once live.
-const API_URL = localStorage.getItem("lannol_api") || "";
+// Lannol chat front-end. Backend: inference server via Cloudflare Tunnel.
+const API_URL = "https://drain-proper-memphis-latter.trycloudflare.com/chat";
 
 const chat = document.getElementById("chat");
 const form = document.getElementById("form");
