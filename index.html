@@ -1,35 +1,467 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#fafafa">
-<title>Lannol — AI Chat</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lannol — AI temen tongkrongan</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --surface: #141414;
+      --surface-2: #1C1C1C;
+      --border: #262626;
+      --text: #FAFAFA;
+      --muted: #A3A3A3;
+      --accent-bg: #FAFAFA;
+      --accent-text: #0A0A0A;
+    }
+    html.light-mono {
+      --bg: #FAFAFA;
+      --surface: #F2F2F2;
+      --surface-2: #E5E5E5;
+      --border: #D4D4D4;
+      --text: #0A0A0A;
+      --muted: #525252;
+      --accent-bg: #0A0A0A;
+      --accent-text: #FAFAFA;
+    }
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono-bg { background-color: var(--bg); }
+    .mono-surface { background-color: var(--surface); }
+    .mono-surface-2 { background-color: var(--surface-2); }
+    .mono-border { border-color: var(--border); }
+    .mono-text { color: var(--text); }
+    .mono-muted { color: var(--muted); }
+    .mono-accent { background-color: var(--accent-bg); color: var(--accent-text); }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+
+    @keyframes pulseDot {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+      40% { opacity: 1; transform: scale(1.1); }
+    }
+    .typing-dot:nth-child(1) { animation: pulseDot 1.2s infinite 0s; }
+    .typing-dot:nth-child(2) { animation: pulseDot 1.2s infinite 0.2s; }
+    .typing-dot:nth-child(3) { animation: pulseDot 1.2s infinite 0.4s; }
+  </style>
 </head>
-<body>
-<main class="wrap">
-  <header>
-    <div class="avatar">L</div>
-    <div class="who">
-      <h1>Lannol</h1>
-      <p class="status"><span class="dot"></span>online — v1 (7.9M, overfit dulu)</p>
+<body class="h-dvh flex flex-col overflow-hidden">
+
+  <!-- Header -->
+  <header class="shrink-0 h-14 px-3 sm:px-5 border-b mono-border mono-bg flex items-center justify-between gap-2 z-30" style="padding-top:env(safe-area-inset-top)">
+    <div class="flex items-center gap-2">
+      <button
+        id="historyBtn"
+        type="button"
+        aria-label="Toggle chat history"
+        class="p-2 rounded-xl border mono-border mono-surface hover:opacity-80 transition-opacity"
+      >
+        <i data-lucide="panel-left" class="w-4 h-4"></i>
+      </button>
+      <span class="font-semibold text-sm tracking-tight">Lannol</span>
+      <span class="px-2 py-0.5 rounded-lg border mono-border mono-surface text-[10px] font-mono mono-muted">v1 · 7.9M</span>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button
+        id="themeToggleBtn"
+        type="button"
+        title="Invert monochrome theme"
+        class="p-2 rounded-xl border mono-border mono-surface hover:opacity-80 transition-opacity"
+      >
+        <i data-lucide="contrast" class="w-4 h-4"></i>
+      </button>
+      <button
+        id="newChatBtn"
+        type="button"
+        title="New chat"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl mono-accent text-xs font-medium hover:opacity-90 transition-opacity"
+      >
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">New</span>
+      </button>
     </div>
   </header>
 
-  <div class="chat" id="chat">
-    <div class="msg bot">Halo, gua Lannol. Gua lagi dilatih dari nol — beberapa hari lagi gua udah bisa ngobrol beneran.</div>
+  <!-- Main Workspace -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- Slide-Over History Sidebar -->
+    <aside
+      id="historySidebar"
+      class="hidden fixed lg:static inset-y-0 left-0 w-64 shrink-0 border-r mono-border mono-surface z-40 flex flex-col pt-14 lg:pt-0"
+    >
+      <div class="px-4 py-3 border-b mono-border flex items-center justify-between">
+        <span class="text-xs font-mono uppercase tracking-wider mono-muted">Riwayat</span>
+        <button id="closeHistoryBtn" type="button" class="lg:hidden p-1 rounded-lg mono-muted hover:opacity-80">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="historyList" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+      <div class="p-3 border-t mono-border">
+        <button
+          id="clearHistoryBtn"
+          type="button"
+          class="w-full py-2 rounded-xl border mono-border text-xs font-mono mono-muted hover:opacity-80 transition-opacity"
+        >
+          Hapus Semua Chat
+        </button>
+      </div>
+    </aside>
+
+    <!-- Backdrop for mobile drawer -->
+    <div id="historyBackdrop" class="hidden lg:hidden fixed inset-0 bg-black/50 z-30"></div>
+
+    <!-- Chat Area -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0">
+      <div id="chatMessages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
+        <div id="chatInner" class="max-w-2xl mx-auto space-y-6">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Composer -->
+      <div class="shrink-0 px-3 sm:px-6 pb-4 pt-2 border-t mono-border mono-bg" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom))">
+        <form id="chatForm" class="max-w-2xl mx-auto flex items-end gap-2 p-2 rounded-2xl border mono-border mono-surface">
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="Ngobrol sama Lannol..."
+            aria-label="Message input"
+            class="flex-1 bg-transparent px-2.5 py-2 text-sm mono-text placeholder:opacity-45 focus:outline-none resize-none max-h-36 leading-relaxed"
+          ></textarea>
+          <button
+            id="sendBtn"
+            type="submit"
+            aria-label="Send message"
+            class="shrink-0 w-9 h-9 rounded-xl mono-accent flex items-center justify-center hover:opacity-85 transition-opacity disabled:opacity-40"
+          >
+            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          </button>
+        </form>
+        <p class="max-w-2xl mx-auto mt-2 text-center text-[11px] font-mono mono-muted">
+          Lannol v1 · dilatih dari nol · 920 dialog tongkrongan
+        </p>
+      </div>
+    </main>
   </div>
 
-  <form id="form" autocomplete="off">
-    <div class="composer">
-      <input id="input" type="text" placeholder="Ketik pesan..." maxlength="500" enterkeyhint="send">
-      <button type="submit" aria-label="Kirim">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
-    </div>
-  </form>
-</main>
-<script src="app.js"></script>
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full mono-accent text-xs font-mono shadow-lg"></div>
+
+  <script>
+    const API_URL = "https://drain-proper-memphis-latter.trycloudflare.com/chat";
+
+    const STARTER_PROMPTS = [
+      'bre gimana kabar lu?',
+      'gua mager banget hari ini wkwk',
+      'bre makan enak deket sini apa ya?',
+      'gua lagi curhat bre, boleh?'
+    ];
+
+    const STORAGE_KEY = 'lannol_threads_v1';
+    let threads = [];
+    let activeThreadId = null;
+    let isStreaming = false;
+
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInner = document.getElementById('chatInner');
+    const promptInput = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const historySidebar = document.getElementById('historySidebar');
+    const historyBackdrop = document.getElementById('historyBackdrop');
+    const historyList = document.getElementById('historyList');
+
+    function loadThreads() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            threads = parsed;
+            activeThreadId = threads[0].id;
+            return;
+          }
+        }
+      } catch (_) {}
+      createThread(false);
+    }
+
+    function saveThreads() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
+      } catch (_) {}
+    }
+
+    function createThread(render = true) {
+      const id = 't_' + Date.now();
+      threads.unshift({ id, title: 'Chat Baru', messages: [] });
+      activeThreadId = id;
+      saveThreads();
+      if (render) {
+        renderHistory();
+        renderChat();
+      }
+    }
+
+    function getActiveThread() {
+      return threads.find((t) => t.id === activeThreadId) || threads[0];
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = threads.map((t) => {
+        const active = t.id === activeThreadId;
+        return `
+          <button
+            type="button"
+            data-thread-id="${t.id}"
+            class="w-full text-left px-3 py-2 rounded-xl text-xs truncate transition-colors ${
+              active ? 'mono-accent font-medium' : 'mono-muted hover:opacity-80'
+            }"
+          >
+            ${escapeHtml(t.title)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderChat() {
+      const thread = getActiveThread();
+      if (!thread || thread.messages.length === 0) {
+        chatInner.innerHTML = `
+          <div class="py-12 sm:py-20 text-center space-y-6">
+            <div class="w-10 h-10 mx-auto rounded-2xl mono-accent flex items-center justify-center font-mono font-bold text-sm">
+              L
+            </div>
+            <div class="space-y-1.5">
+              <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">Mau ngobrol apa bre?</h1>
+              <p class="text-xs sm:text-sm mono-muted">AI temen tongkrongan · dilatih dari nol, gak pakai model jadi</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-lg mx-auto text-left pt-2">
+              ${STARTER_PROMPTS.map((p) => `
+                <button
+                  type="button"
+                  data-starter="${escapeHtml(p)}"
+                  class="starter-chip p-3 rounded-xl border mono-border mono-surface text-xs leading-relaxed hover:opacity-80 transition-opacity"
+                >
+                  ${escapeHtml(p)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      chatInner.innerHTML = thread.messages.map((m, idx) => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] sm:max-w-[78%] px-4 py-2.5 rounded-2xl mono-accent text-sm leading-relaxed">
+                ${escapeHtml(m.content)}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex items-start gap-3">
+            <span class="shrink-0 w-7 h-7 rounded-lg border mono-border mono-surface flex items-center justify-center font-mono text-[11px] font-semibold mt-0.5">
+              L
+            </span>
+            <div class="flex-1 min-w-0 space-y-2 text-sm">
+              ${m.loading ? `
+                <div class="flex items-center gap-1.5 py-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-current typing-dot"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-current typing-dot"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-current typing-dot"></span>
+                </div>
+              ` : `<p class="whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</p>`}
+              ${!m.loading ? `
+                <div class="flex items-center gap-3 pt-1">
+                  <button type="button" class="copy-msg-btn text-[11px] font-mono mono-muted hover:opacity-80" data-msg-index="${idx}">Copy</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function askBackend(history) {
+      const r = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history.slice(-12).map(m => ({ role: m.role, content: m.content })) }),
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      return data.reply || '...';
+    }
+
+    async function sendMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed || isStreaming) return;
+
+      const thread = getActiveThread();
+      if (thread.messages.length === 0) {
+        thread.title = trimmed.slice(0, 32) + (trimmed.length > 32 ? '...' : '');
+      }
+      thread.messages.push({ role: 'user', content: trimmed });
+      thread.messages.push({ role: 'assistant', content: '', loading: true });
+      saveThreads();
+      renderHistory();
+      renderChat();
+
+      promptInput.value = '';
+      promptInput.style.height = 'auto';
+      isStreaming = true;
+      sendBtn.disabled = true;
+
+      try {
+        const history = thread.messages.slice(0, -1).map(m => ({ role: m.role, content: m.content }));
+        const reply = await askBackend(history);
+        thread.messages[thread.messages.length - 1] = { role: 'assistant', content: reply };
+      } catch (err) {
+        thread.messages[thread.messages.length - 1] = {
+          role: 'assistant',
+          content: 'duh, koneksi ke otak gua putus bre (' + err.message + '). Server-nya mungkin lagi mati.',
+        };
+      }
+      isStreaming = false;
+      sendBtn.disabled = false;
+      saveThreads();
+      renderChat();
+    }
+
+    // Events
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMessage(promptInput.value);
+    });
+
+    promptInput.addEventListener('input', () => {
+      promptInput.style.height = 'auto';
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 144) + 'px';
+    });
+
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage(promptInput.value);
+      }
+    });
+
+    chatInner.addEventListener('click', async (e) => {
+      const starter = e.target.closest('.starter-chip');
+      if (starter) {
+        sendMessage(starter.dataset.starter);
+        return;
+      }
+      const copyMsgBtn = e.target.closest('.copy-msg-btn');
+      if (copyMsgBtn) {
+        const thread = getActiveThread();
+        const msg = thread.messages[Number(copyMsgBtn.dataset.msgIndex)];
+        if (msg) {
+          await copyText(msg.content);
+          showToast('Jawaban di-copy');
+        }
+      }
+    });
+
+    async function copyText(str) {
+      try {
+        await navigator.clipboard.writeText(str);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    }
+
+    // History Drawer
+    function openHistory() {
+      historySidebar.classList.remove('hidden');
+      historyBackdrop.classList.remove('hidden');
+    }
+    function closeHistory() {
+      if (window.innerWidth < 1024) {
+        historySidebar.classList.add('hidden');
+        historyBackdrop.classList.add('hidden');
+      }
+    }
+    document.getElementById('historyBtn').addEventListener('click', () => {
+      if (window.innerWidth >= 1024) {
+        historySidebar.classList.toggle('hidden');
+      } else {
+        openHistory();
+      }
+    });
+    document.getElementById('closeHistoryBtn').addEventListener('click', closeHistory);
+    historyBackdrop.addEventListener('click', closeHistory);
+
+    historyList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-thread-id]');
+      if (!btn) return;
+      activeThreadId = btn.dataset.threadId;
+      renderHistory();
+      renderChat();
+      closeHistory();
+    });
+
+    document.getElementById('newChatBtn').addEventListener('click', () => {
+      createThread(true);
+      closeHistory();
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      threads = [];
+      createThread(true);
+      closeHistory();
+      showToast('Riwayat dihapus');
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('light-mono');
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+
+    // Init
+    loadThreads();
+    renderHistory();
+    renderChat();
+    if (window.lucide) window.lucide.createIcons();
+  </script>
 </body>
 </html>
