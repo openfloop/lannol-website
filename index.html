@@ -3,26 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lannol — temen tongkrongan</title>
+<title>Lannol — AI Chat</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="wrap">
   <header>
-    <h1>lannol<span>.chat</span></h1>
-    <p class="tagline">AI temen tongkrongan — dilatih dari nol, 7.9M parameter 🍻</p>
-    <p class="status" id="status">model: <b>training di Kaggle</b> — sementara jawabannya placeholder</p>
+    <div class="avatar">L</div>
+    <div>
+      <h1>Lannol</h1>
+      <p class="status"><span class="dot"></span>training in progress</p>
+    </div>
   </header>
 
   <div class="chat" id="chat">
-    <div class="msg bot">halo bre, gua Lannol. lagi apa?</div>
+    <div class="msg bot">Halo, gua Lannol. Gua lagi dilatih dari nol — beberapa hari lagi gua udah bisa ngobrol beneran.</div>
   </div>
 
   <form id="form" autocomplete="off">
-    <input id="input" type="text" placeholder="ketik sesuatu bre..." maxlength="500">
-    <button type="submit">gas</button>
+    <input id="input" type="text" placeholder="Ketik pesan..." maxlength="500">
+    <button type="submit" aria-label="Kirim">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
   </form>
-  <footer>built from scratch — <a href="https://github.com/openfloop/Lannol">repo</a></footer>
+  <footer><a href="https://github.com/openfloop/Lannol">github</a></footer>
 </main>
 <script src="app.js"></script>
 </body>
